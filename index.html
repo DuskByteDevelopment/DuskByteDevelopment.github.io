@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dUSKbYTE - Twilight Code, Boundless Bytes</title>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link href="https://fonts.loli.net/css2?family=Archivo+Black&family=Permanent+Marker&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d;
+    --bg-alt:#141416;
+    --ink:#eae6da;
+    --muted:#8f8c85;
+    --pink:#ff2168;
+    --acid:#d7ff1f;
+    --green:#39ff88;
+    --tape:#e9dcb0;
+    --line: rgba(234,230,218,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{
+    scroll-behavior:smooth;
+    overflow-x: hidden;
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    line-height:1.6;
+    overflow-x:hidden; 
+    -webkit-font-smoothing:antialiased;
+    width: 100%;
+  }
+  ::selection{ background:var(--pink); color:#0b0b0d; }
+
+  /* noise overlay */
+  .noise{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:0.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a{color:inherit;}
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- reusable hover glitch-text (nav / buttons / links) ---------- */
+  .gl{ position:relative; display:inline-block; }
+  .gl::before, .gl::after{
+    content:attr(data-text);
+    position:absolute; left:0; top:0; width:100%; height:100%;
+    opacity:0; pointer-events:none; mix-blend-mode:screen;
+  }
+  .gl:hover::before{ color:var(--pink); opacity:0.85; animation:glSmall1 .28s steps(2,end) infinite; }
+  .gl:hover::after{ color:var(--green); opacity:0.75; animation:glSmall2 .28s steps(2,end) infinite; }
+  @keyframes glSmall1{ 0%{transform:translate(0,0);} 50%{transform:translate(-2px,1px);} 100%{transform:translate(2px,-1px);} }
+  @keyframes glSmall2{ 0%{transform:translate(0,0);} 50%{transform:translate(2px,-1px);} 100%{transform:translate(-2px,1px);} }
+
+  a:focus-visible, .btn:focus-visible{
+    outline:2px solid var(--acid);
+    outline-offset:3px;
+  }
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    background:var(--acid);
+    color:#0b0b0d;
+    font-family:'Archivo Black', sans-serif;
+    font-size:14px;
+    letter-spacing:0.08em;
+    overflow:hidden;
+    white-space:nowrap;
+    border-bottom:3px solid #0b0b0d;
+    transform:rotate(-1deg) scale(1.02);
+
+    width: 100%;
+    clip-path: inset(0);
+  }
+  .marquee__track{
+    display:inline-block;
+    padding:10px 0;
+    animation:scroll 22s linear infinite;
+  }
+  .marquee__track span{ margin:0 28px; }
+  @keyframes scroll{
+    0%{ transform:translateX(0); }
+    100%{ transform:translateX(-50%); }
+  }
+
+  /* ---------- nav ---------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,11,13,0.85);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav__inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    font-family:'Archivo Black', sans-serif;
+    font-size:20px;
+    letter-spacing:0.02em;
+  }
+  .logo em{ color:var(--pink); font-style:normal; }
+  .nav__links{ display:flex; gap:22px; font-size:13px; }
+  .nav__links a{
+    text-decoration:none; color:var(--muted);
+    position:relative; padding:2px 6px;
+    transition:color .15s ease;
+  }
+  .nav__links a::before, .nav__links a::after{
+    content:""; position:absolute; top:50%;
+    color:var(--acid); font-family:'Archivo Black', sans-serif; font-size:13px;
+    opacity:0; pointer-events:none;
+    transition:opacity .15s ease, transform .15s ease;
+  }
+  .nav__links a::before{ content:"["; left:-9px; transform:translate(4px,-50%); }
+  .nav__links a::after{ content:"]"; right:-9px; transform:translate(-4px,-50%); }
+  .nav__links a:hover{ color:var(--acid); }
+  .nav__links a:hover::before{ opacity:1; transform:translate(-2px,-50%); }
+  .nav__links a:hover::after{ opacity:1; transform:translate(2px,-50%); }
+  .nav__links a:active{ color:var(--pink); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:110px 24px 90px;
+    text-align:center;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,33,104,0.14), transparent 55%),
+      radial-gradient(ellipse at 80% 30%, rgba(215,255,31,0.08), transparent 50%);
+    border-bottom:1px dashed var(--line);
+    overflow:hidden;
+    width: 100%; /* 限制宽度防止渐变溢出 */
+  }
+  .hero__eyebrow{
+    display:inline-block;
+    font-family:'Permanent Marker', cursive;
+    color:var(--acid);
+    font-size:15px;
+    transform:rotate(-3deg);
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(52px, 12vw, 128px);
+    line-height:0.92;
+    margin:0;
+    letter-spacing:-0.01em;
+    position:relative;
+    display:inline-block;
+    cursor:default;
+  }
+  .glitch{ position:relative; color:var(--ink); display:inline-block; }
+  .glitch::before, .glitch::after{
+    content:attr(data-text);
+    position:absolute; left:0; top:0; width:100%; height:100%;
+    mix-blend-mode:screen; pointer-events:none;
+  }
+  .glitch::before{ color:var(--pink); animation:glitch1 4.2s infinite steps(1,end); }
+  .glitch::after{ color:var(--green); animation:glitch2 4.2s infinite steps(1,end); }
+  /* idle most of the cycle, punch out a quick RGB-split burst automatically */
+  @keyframes glitch1{
+    0%, 90%, 100%{ opacity:0; transform:translate(0,0) skew(0deg); clip-path:inset(0 0 0 0); }
+    91%{ opacity:0.85; transform:translate(-4px,1px) skew(-2deg); clip-path:inset(10% 0 60% 0); }
+    92%{ opacity:0.7; transform:translate(3px,-2px) skew(1deg); clip-path:inset(55% 0 5% 0); }
+    93%{ opacity:0.85; transform:translate(-3px,2px) skew(-1deg); clip-path:inset(20% 0 40% 0); }
+    94%{ opacity:0.6; transform:translate(2px,0) skew(0deg); clip-path:inset(70% 0 2% 0); }
+    95%{ opacity:0; transform:translate(0,0); }
+  }
+  @keyframes glitch2{
+    0%, 90%, 100%{ opacity:0; transform:translate(0,0) skew(0deg); clip-path:inset(0 0 0 0); }
+    91%{ opacity:0.7; transform:translate(4px,-1px) skew(2deg); clip-path:inset(45% 0 20% 0); }
+    92%{ opacity:0.85; transform:translate(-3px,2px) skew(-1deg); clip-path:inset(5% 0 65% 0); }
+    93%{ opacity:0.6; transform:translate(3px,-2px) skew(1deg); clip-path:inset(65% 0 8% 0); }
+    94%{ opacity:0.8; transform:translate(-2px,0) skew(0deg); clip-path:inset(30% 0 35% 0); }
+    95%{ opacity:0; transform:translate(0,0); }
+  }
+
+  .hero__sub{
+    max-width:560px; margin:26px auto 0;
+    color:var(--muted); font-size:15px;
+  }
+  .hero__sub b{ color:var(--ink); }
+
+  .stamp{
+    position:absolute; top:52px; right:6%;
+    width:132px; height:132px;
+    border:3px solid var(--pink);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(14deg);
+    font-family:'Archivo Black', sans-serif;
+    color:var(--pink);
+    font-size:12px;
+    text-align:center;
+    line-height:1.25;
+    padding:10px;
+    opacity:0.9;
+    animation:stampFloat 3.2s ease-in-out infinite;
+  }
+  @keyframes stampFloat{
+    0%, 100%{ transform:rotate(14deg) translateY(0); }
+    50%{ transform:rotate(12deg) translateY(-4px); }
+  }
+  .stamp::before{
+    content:"";
+    position:absolute; inset:6px;
+    border:1px dashed var(--pink);
+    border-radius:50%;
+  }
+
+  .cta-row{
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+    margin-top:42px;
+  }
+  .btn{
+    position:relative;
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'Archivo Black', sans-serif;
+    font-size:14px;
+    padding:15px 26px;
+    text-decoration:none;
+    border:2px solid var(--ink);
+    color:var(--ink);
+    background:transparent;
+    clip-path: polygon(0 0, 96% 0, 100% 30%, 100% 100%, 4% 100%, 0 70%);
+    transition:transform .15s ease, box-shadow .15s ease;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  .btn::before{
+    content:"";
+    position:absolute; top:0; left:-60%;
+    width:35%; height:100%;
+    background:linear-gradient(115deg, transparent, rgba(255,255,255,0.45), transparent);
+    transform:skewX(-18deg);
+    transition:left .5s ease;
+    pointer-events:none;
+  }
+  .btn:hover::before{ left:130%; }
+  .btn:hover{ transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--pink); }
+  .btn:active{
+    transform:translate(0,0) scale(0.96);
+    box-shadow:2px 2px 0 var(--pink);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn--solid{
+    background:var(--acid); color:#0b0b0d; border-color:var(--acid);
+    box-shadow:3px 3px 0 var(--ink);
+    animation:beaconPulse 2.6s ease-in-out infinite;
+  }
+  .btn--solid::before{ display:none; }
+  .btn--solid:hover{
+    transform:scale(1.06);
+    box-shadow:3px 3px 0 var(--ink), 0 0 20px 4px rgba(215,255,31,0.5);
+  }
+  .btn--solid:active{ transform:scale(0.96); box-shadow:2px 2px 0 var(--ink); }
+  @keyframes beaconPulse{
+    0%, 100%{ filter:drop-shadow(0 0 0 rgba(215,255,31,0)); }
+    50%{ filter:drop-shadow(0 0 7px rgba(215,255,31,0.55)); }
+  }
+  .btn--peel::before{ display:none; }
+  .btn--peel{
+    transition:clip-path .25s ease, transform .25s ease, border-color .2s ease, filter .25s ease;
+  }
+  .btn--peel:hover{
+    clip-path: polygon(0 0, 88% 0, 100% 26%, 100% 100%, 4% 100%, 0 55%);
+    transform:translateY(-4px) rotate(-2deg);
+    border-color:var(--pink);
+    box-shadow:none;
+    filter:drop-shadow(5px 7px 0 rgba(255,33,104,0.55));
+  }
+  .btn--peel:active{ transform:translateY(-1px) rotate(-1deg) scale(0.97); filter:drop-shadow(2px 3px 0 rgba(255,33,104,0.5)); }
+  .btn .tag{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+  .btn--solid .tag{ color:#0b0b0d99; }
+
+  /* section titles */
+  .section{ 
+    padding:80px 24px; 
+    border-bottom:1px dashed var(--line); 
+    width: 100%;
+    overflow: hidden;
+  }
+  .section__head{ margin-bottom:44px; }
+  .kicker{
+    font-family:'Permanent Marker', cursive;
+    color:var(--pink); font-size:14px; transform:rotate(-2deg);
+    display:inline-block; margin-bottom:6px;
+  }
+  .section h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(30px,5vw,46px);
+    margin:0;
+  }
+  .section p.lead{ color:var(--muted); max-width:620px; margin-top:14px; font-size:14.5px; }
+
+  /* ---------- feature patches ---------- */
+  .patch-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:22px;
+  }
+  .patch{
+    position:relative;
+    background:var(--bg-alt);
+    border:1px solid var(--line);
+    padding:24px 22px 22px;
+    clip-path: polygon(0 3%, 97% 0, 100% 96%, 3% 100%);
+    cursor:default;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    /* 旋转元素内部裁剪，避免溢出 */
+    overflow: hidden;
+  }
+  .patch:nth-child(odd){ transform:rotate(-0.8deg); }
+  .patch:nth-child(even){ transform:rotate(0.8deg); }
+  .patch:hover{
+    transform:translateY(-6px) rotate(0deg);
+    border-color:var(--acid);
+    box-shadow:8px 8px 0 rgba(215,255,31,0.16);
+  }
+  .patch__tape{
+    position:absolute; top:-10px; left:20px;
+    width:60px; height:20px;
+    background:var(--tape);
+    opacity:0.85;
+    transform:rotate(-4deg);
+    transition:transform .2s ease;
+  }
+  .patch:hover .patch__tape{ transform:rotate(2deg); }
+  .patch h3{
+    font-family:'Archivo Black', sans-serif;
+    font-size:17px; margin:6px 0 10px;
+    color:var(--acid);
+    transition:letter-spacing .2s ease;
+  }
+  .patch:hover h3{ letter-spacing:0.03em; }
+  .patch p{ font-size:13px; color:var(--muted); margin:0; }
+  .patch .mod-list{ margin-top:12px; padding:0; list-style:none; font-size:12px; }
+  .patch .mod-list li{ display:flex; justify-content:space-between; padding:4px 0; border-top:1px solid var(--line); transition:padding-left .15s ease; }
+  .patch .mod-list li:hover{ padding-left:4px; }
+  .patch .mod-list li span:last-child{ color:var(--pink); }
+
+  /* ---------- install steps ---------- */
+  .steps{ counter-reset:step; }
+  .step{
+    display:grid; grid-template-columns:70px 1fr; gap:20px;
+    padding:20px 0; border-top:1px solid var(--line);
+    transition:padding-left .2s ease, border-color .2s ease;
+  }
+  .step:last-child{ border-bottom:1px solid var(--line); }
+  .step:hover{ padding-left:8px; border-color:var(--pink); }
+  .step__num{
+    counter-increment:step;
+    font-family:'Archivo Black', sans-serif;
+    font-size:34px; color:var(--pink);
+    line-height:1;
+    transition:transform .2s ease, color .2s ease;
+  }
+  .step__num::before{ content: counter(step, decimal-leading-zero); }
+  .step:hover .step__num{ transform:translateX(4px) scale(1.06); color:var(--acid); }
+  .step h4{ margin:0 0 6px; font-size:15px; font-family:'Archivo Black', sans-serif; letter-spacing:0.02em; }
+  .step p{ margin:0; color:var(--muted); font-size:13.5px; }
+  .step code{
+    background:#000; color:var(--green); padding:2px 7px; font-size:12.5px;
+    border:1px solid var(--line);
+  }
+
+  /* ---------- terminal / links ---------- */
+  .term-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:760px){ .term-grid{ grid-template-columns:1fr; } }
+  .term{
+    position:relative;
+    background:#000;
+    border:1px solid var(--line);
+    box-shadow:6px 6px 0 var(--pink);
+    overflow:hidden;
+    transition:border-color .25s ease;
+  }
+  .term::after{
+    content:"";
+    position:absolute; top:0; left:-100%; width:55%; height:2px;
+    background:linear-gradient(90deg, transparent, var(--green), transparent);
+    transition:left .6s ease;
+    pointer-events:none;
+  }
+  .term:hover{ border-color:var(--green); }
+  .term:hover::after{ left:140%; }
+  .term__bar{
+    display:flex; align-items:center; gap:8px;
+    padding:9px 12px; border-bottom:1px solid var(--line);
+    font-size:11px; color:var(--muted);
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; }
+  .dot--r{ background:#ff2168; } .dot--y{ background:#d7ff1f; } .dot--g{ background:#39ff88; animation:ledPulse 2.4s ease-in-out infinite; }
+  @keyframes ledPulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+  .term__body{ padding:20px; font-size:13px; }
+  .term__body .l1{ color:var(--muted); }
+  .term__body .l2{ color:var(--acid); }
+  .term__body .l3{ color:var(--green); }
+  .term__body a.link{
+    color:var(--pink); text-decoration:underline; word-break:break-all;
+    transition:color .15s ease;
+  }
+  .term__body a.link:hover{ color:var(--acid); }
+  .term__body ul{ list-style:none; padding:0; margin:14px 0 0; }
+  .term__body ul li{ padding:3px 0; }
+  .term__body ul li::before{ content:"> "; color:var(--muted); }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:50px 24px 40px;
+    text-align:center;
+  }
+  footer .foot-logo{
+    font-family:'Archivo Black', sans-serif; font-size:26px; margin-bottom:10px;
+  }
+  footer .foot-logo em{ color:var(--pink); font-style:normal; }
+  footer p{ color:var(--muted); font-size:12px; max-width:520px; margin:8px auto; }
+  footer .foot-links{ margin-top:18px; display:flex; gap:18px; justify-content:center; font-size:12.5px; }
+  footer .foot-links a{
+    color:var(--ink); text-decoration:none;
+    position:relative; padding-bottom:2px;
+  }
+  footer .foot-links a::after{
+    content:""; position:absolute; left:0; bottom:0; height:1px; width:0;
+    background:var(--acid);
+    transition:width .25s ease;
+  }
+  footer .foot-links a:hover{ color:var(--acid); }
+  footer .foot-links a:hover::after{ width:100%; }
+  footer .foot-links a:active{ opacity:0.65; }
+
+  @media (prefers-reduced-motion: reduce){
+    .marquee__track, .glitch::before, .glitch::after, .stamp, .dot--g, .btn--solid{ animation:none !important; }
+    .gl:hover::before, .gl:hover::after{ animation:none !important; opacity:0 !important; }
+    *{ transition:none !important; }
+  }
+  html {
+  scroll-behavior:smooth;
+  overflow-x: hidden;
+  /* 新增隐藏垂直滚动条 */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div class="marquee">
+  <div class="marquee__track">
+    <span>OPEN SOURCE // FREE FOREVER</span>
+    <span>DUSKBYTE CLIENT</span>
+    <span>NO ADS · NO BULLSHIT</span>
+    <span>MADE BY ZHOUYI2013, FOR EVERYONE</span>
+    <span>OPEN SOURCE // FREE FOREVER</span>
+    <span>DUSKBYTE CLIENT</span>
+    <span>NO ADS · NO BULLSHIT</span>
+    <span>MADE BY ZHOUYI2013, FOR EVERYONE</span>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <div class="logo">DUSK<em>BYTE</em></div>
+    <nav class="nav__links">
+      <a href="#features">功能</a>
+      <a href="#install">安装</a>
+      <a href="#links">下载 / 源码</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="stamp">UNOFFICIAL<br>UNDERGROUND<br>BUILD</div>
+  <span class="hero__eyebrow">// Twilight Code, Boundless Bytes</span>
+  <h1>
+    <span class="glitch" data-text="DUSKBYTE">DUSKBYTE</span>
+  </h1>
+  <p class="hero__sub">
+    一个为 <b>Minecraft 26.1.2 Fabric</b> 打造的第三方客户端。没有花哨的营销话术，
+    只有能跑的模块、干净的界面，和一群闲不住的人在半夜写代码。
+  </p>
+  <div class="cta-row">
+    <a class="btn" href="https://github.com/DuskByteDevelopment/DuskByte" target="_blank" rel="noopener">
+      查看源码 <span class="tag">GITHUB</span>
+    </a>
+    <a class="btn btn--solid" href="https://releases.duskbyte.zhouyistudio.cyou/26.7.9/duskbyte-26.1.2-26.7.9.jar" target="_blank" rel="noopener">
+      下载最新构建版 <span class="tag">LATEST</span>
+    </a>
+    <a class="btn btn--peel" href="https://releases.duskbyte.zhouyistudio.cyou/" target="_blank" rel="noopener">
+      所有构建 <span class="tag">RELEASES</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="kicker">// 模块清单</span>
+      <h2>装备齐全,自己选。</h2>
+      <p class="lead">DuskByte 把功能拆成几个板块,想要什么装什么,不塞你用不到的垃圾。</p>
+    </div>
+    <div class="patch-grid">
+      <div class="patch">
+        <div class="patch__tape"></div>
+        <h3>COMBAT</h3>
+        <p>战斗相关的辅助模块,让你的每一次交锋更从容。</p>
+        <ul class="mod-list">
+          <li><span>KillAura</span><span>ON</span></li>
+          <li><span>AimAssist</span><span>ON</span></li>
+          <li><span>CritHit</span><span>ON</span></li>
+        </ul>
+      </div>
+      <div class="patch">
+        <div class="patch__tape"></div>
+        <h3>MOVEMENT</h3>
+        <p>移动系模块,穿梭地图更流畅、更随心。</p>
+        <ul class="mod-list">
+          <li><span>Sprint</span><span>ON</span></li>
+          <li><span>Speed</span><span>ON</span></li>
+          <li><span>NoFall</span><span>ON</span></li>
+        </ul>
+      </div>
+      <div class="patch">
+        <div class="patch__tape"></div>
+        <h3>RENDER</h3>
+        <p>视觉增强类模块,把黑夜和迷雾都清空。</p>
+        <ul class="mod-list">
+          <li><span>Fullbright</span><span>ON</span></li>
+          <li><span>ESP</span><span>ON</span></li>
+          <li><span>Chams</span><span>ON</span></li>
+        </ul>
+      </div>
+      <div class="patch">
+        <div class="patch__tape"></div>
+        <h3>MISC</h3>
+        <p>零零碎碎但很好用的小工具合集。</p>
+        <ul class="mod-list">
+          <li><span>AutoTool</span><span>ON</span></li>
+          <li><span>Scaffold</span><span>ON</span></li>
+          <li><span>HUD 编辑器</span><span>ON</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="install">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="kicker">// 三步开搞</span>
+      <h2>安装很简单。</h2>
+      <p class="lead">不需要什么高深的技术,跟着走就行。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step__num"></div>
+        <div>
+          <h4>拉取构建版</h4>
+          <p>前往 <code>releases.duskbyte.zhouyistudio.cyou</code>,挑选适合你游戏版本的最新构建包。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step__num"></div>
+        <div>
+          <h4>放进 mods 目录</h4>
+          <p>将下载好的文件丢进你的 <code>.minecraft/mods</code> 文件夹,和其他模组放在一起就行。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step__num"></div>
+        <div>
+          <h4>启动,插上你的键盘</h4>
+          <p>正常启动游戏,进入世界后打开客户端菜单,挑模块、调参数、开打。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="links" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="kicker">// 源码 & 下载</span>
+      <h2>自己看代码,自己拿文件。</h2>
+      <p class="lead">没有中间商,没有加密,没有花里胡哨的下载器,一切都摆在明面上。</p>
+    </div>
+    <div class="term-grid">
+      <div class="term">
+        <div class="term__bar">
+          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+          <span>~/duskbyte/source</span>
+        </div>
+        <div class="term__body">
+          <div class="l1">$ git clone https://github.com/DuskByteDevelopment/DuskByte.git</div>
+          <div class="l2">→ 完整源码托管在 GitHub</div>
+          <p style="margin:14px 0 0; color:var(--muted); font-size:12.5px;">
+            issue、PR、fork 全部欢迎,想改哪个模块自己动手。
+          </p>
+          <ul>
+            <li><a class="link" href="https://github.com/DuskByteDevelopment/DuskByte" target="_blank" rel="noopener">github.com/DuskByteDevelopment/DuskByte</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term__bar">
+          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+          <span>~/duskbyte/releases</span>
+        </div>
+        <div class="term__body">
+          <div class="l1">$ ls -la ./builds</div>
+          <div class="l3">→ Index of / 持续更新的构建目录</div>
+          <p style="margin:14px 0 0; color:var(--muted); font-size:12.5px;">
+            按版本号排列,选你需要的下载即可,无需注册无需等待。
+          </p>
+          <ul>
+            <li><a class="link" href="https://releases.duskbyte.zhouyistudio.cyou/" target="_blank" rel="noopener">releases.duskbyte.zhouyistudio.cyou</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">DUSK<em>BYTE</em></div>
+  <p>DuskByte 是一个由社区驱动的第三方 Minecraft 客户端。请自行了解并遵守你所在服务器的相关规则,后果自负。</p>
+  <div class="foot-links">
+    <a href="https://github.com/DuskByteDevelopment/DuskByte" target="_blank" rel="noopener"><span class="gl" data-text="GitHub">GitHub</span></a>
+    <a href="https://releases.duskbyte.zhouyistudio.cyou/" target="_blank" rel="noopener"><span class="gl" data-text="Releases">Releases</span></a>
+  </div>
+</footer>
+
+</body>
+</html>
